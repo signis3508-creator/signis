@@ -1,0 +1,42 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Download FFmpeg
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
+          Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" "$env:RUNNER_TEMP\ffmpeg" -Force
+          $ffmpeg = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Filter ffmpeg.exe -Recurse | Select-Object -First 1
+          if (-not $ffmpeg) { throw "ffmpeg.exe not found" }
+          New-Item -ItemType Directory -Force -Path "ffmpeg\bin" | Out-Null
+          Copy-Item $ffmpeg.FullName "ffmpeg\bin\ffmpeg.exe" -Force
+
+      - name: Publish EXE
+        shell: pwsh
+        run: |
+          dotnet publish .\LiveAudioRecorder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o .\publish
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveAudioRecorder-Windows11-x64
+          path: publish/LiveAudioRecorder.exe
+          if-no-files-found: error
+          retention-days: 30
