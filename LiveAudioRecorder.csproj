@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LiveAudioRecorder</AssemblyName>
+    <RootNamespace>LiveAudioRecorder</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('ffmpeg\bin\ffmpeg.exe')">
+    <EmbeddedResource Include="ffmpeg\bin\ffmpeg.exe" LogicalName="LiveAudioRecorder.ffmpeg.exe" />
+  </ItemGroup>
+</Project>
